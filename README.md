@@ -4,6 +4,12 @@ A chess coach skill and CLI for your Chess.com games.
 
 It pulls your public games, runs them through Stockfish, and shows you where you're actually losing: hung pieces, missed mates, opening slips, and the move you should've played instead. Every mistake links to that exact ply on Chess.com. It also builds an interactive report you can click through in the browser.
 
+## how is this different from a normal chess.com review?
+
+Chess.com review looks at one game and shows engine lines. That helps, but it stops there.
+
+Chesticles looks at all your games together and finds patterns, like "you left this bishop hanging 4 times this month" or "you keep missing this opening move." The skill is the important part: it lets you talk back and forth with your coach. You can ask why a move was bad, ask for a simpler idea, ask "what if I played this instead," or keep digging into the same mistake until it makes sense. The CLI handles the data and engine work, and the skill turns it into a conversation you can keep going.
+
 ## quick start
 
 1. Install deps:
