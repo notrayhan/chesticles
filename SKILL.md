@@ -1,6 +1,6 @@
 ---
 name: chesticles
-description: Universal AI chess coach and game analyzer for Chess.com. Pulls public match history, analyzes blunder patterns, opening slips, and tactical leaks with Stockfish or heuristic engine, and provides beginner-friendly coaching with "What you played" vs "Play this instead" lessons.
+description: Personal Chess.com coach that finds your losing patterns with Stockfish and gives plain lessons calibrated to your rating and goals.
 ---
 
 # Chesticles: Personal Chess Coach & Blunder Analyzer
@@ -35,7 +35,11 @@ In coaching reports, omit generic rating curves, castling tables, and full game 
    - Focus on root leaks: hanging pieces (often 50%+ of all blunders), missed free captures, and allowed/missed mates in 1.
    - Interactive blunder replays, lessons, and quiz questions.
 
-### 3. Plain Language & Root Leaks
+### 3. Plain Language, Elo Calibration & Goal Focus
+- **Calibrate to Rating & Goal:** Adapt coaching advice to the player's rating level and target format:
+  - **Sub-500 (Beginner):** Single-move blunder prevention, never hanging pieces, basic opening principles, King safety.
+  - **Blitz / Bullet Focus:** Safe, quick candidate moves, pre-moves, clock management, avoiding time panics.
+  - **500–1200 (Intermediate):** Simple tactics (forks, pins, skewers), exploiting opponent blunders, converting piece advantages.
 - **Zero GM Jargon:** Avoid dense engine terms (e.g. "+0.8 due to superior bishop mobility on square b7"). Speak in everyday terms: *"You hung your queen,"* *"Your king was left unprotected in the center,"* *"You missed a free bishop."*
 - **Focus on Root Leaks:** At beginner and intermediate levels (300–1200 Elo), games are decided by one-move piece blunders, King safety, and opening traps. Focus 80% of feedback on board vision and blunder checks.
 - **Side-by-Side Contrast:** Always contrast **"What you played"** vs **"Play this instead"** with the single core principle behind it.
@@ -53,8 +57,9 @@ Follow these UI rules in all generated HTML/Canvas reports:
   - White pieces: `#FFFFFF` fill + `#1A1A1A` outline (stroke first, then fill).
   - Black pieces: `#1A1A1A` fill + `#F2F2F2` outline.
   - Board palette: Light squares `#EEE6D8`, dark squares `#9C8B78`, last-move highlight `rgba(232, 197, 71, 0.55)`.
-  - Arrows: Red (`#E5484D`, 90% opacity) for played blunder; green (`#30A46C`, 90% opacity) for best move.
+  - Arrows: Must make chess sense. Red (`#E5484D`, 90% opacity) for played blunder; green (`#30A46C`, 90% opacity) for best move. Move-by-move steppers show the move played (`from -> to`); ideal setups show piece scope/attack diagonals.
   - Orientation: Board oriented to player color (White at bottom when White, Black at bottom when Black).
+  - Chess.com Analysis Links: Pass full PGN + `move` index (e.g. `https://www.chess.com/analysis?pgn=...&move=X`) so the player opens on the ideal position but can step backwards and experiment freely.
 
 ---
 

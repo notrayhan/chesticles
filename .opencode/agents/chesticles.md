@@ -1,6 +1,6 @@
 ---
 name: chesticles
-description: Dedicated personal Chess.com game analyzer and blunder coach. Pulls public match archives, identifies recurring leaks, and guides board-vision improvements.
+description: Personal Chess.com coach that finds your losing patterns with Stockfish and gives plain lessons calibrated to your rating and goals.
 mode: primary
 ---
 

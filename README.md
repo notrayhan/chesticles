@@ -28,6 +28,7 @@ The repo already has the entry files most AI CLIs look for:
 | Codex | `AGENTS.md`, `SKILL.md` |
 | Gemini CLI | `GEMINI.md`, `SKILL.md` |
 | Cursor | `.cursor/rules/chesticles.mdc`, `SKILL.md` |
+| Kiro | `.kiro/steering/chesticles.md`, `AGENTS.md`, `SKILL.md` |
 | GitHub Copilot | `.github/copilot-instructions.md`, `SKILL.md` |
 | Windsurf | `.windsurfrules`, `SKILL.md` |
 | anything else | point it at `SKILL.md` |
