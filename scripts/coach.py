@@ -15,15 +15,18 @@ try:
     from .engine import ChessEvaluator
     from .classify import classify_game_blunders
     from .openings import analyze_openings
+    from .links import analysis_url, board_url
 except ImportError:
     try:
         from engine import ChessEvaluator
         from classify import classify_game_blunders
         from openings import analyze_openings
+        from links import analysis_url, board_url
     except ImportError:
         from scripts.engine import ChessEvaluator
         from scripts.classify import classify_game_blunders
         from scripts.openings import analyze_openings
+        from scripts.links import analysis_url, board_url
 
 
 STANDARD_PIECE_COUNTS = {
@@ -142,37 +145,6 @@ def extract_game_moves_and_eval(game_dict, user, evaluator):
     }
 
 
-def build_stepper_history(raw_game_dict, key_moveno, key_color_is_white, max_plies=60):
-    """Builds list of board states (FEN, last move) leading up to and past a key blunder."""
-    game = chess.pgn.read_game(io.StringIO(raw_game_dict.get("pgn", "")))
-    if not game:
-        return [], 0
-
-    board = game.board()
-    moves = list(game.mainline_moves())
-    steps = [{"fen": board.fen(), "label": "Start", "last": None}]
-    key_step = 0
-
-    for i, mv in enumerate(moves[:max_plies]):
-        mover_is_white = board.turn == chess.WHITE
-        moveno = board.fullmove_number
-        san = board.san(mv)
-        frm = chess.square_name(mv.from_square)
-        to = chess.square_name(mv.to_square)
-
-        board.push(mv)
-        steps.append({
-            "fen": board.fen(),
-            "label": f"{moveno}. {san}" if mover_is_white else f"{moveno}... {san}",
-            "last": [frm, to],
-        })
-
-        if moveno == key_moveno and mover_is_white == key_color_is_white:
-            key_step = len(steps) - 1
-
-    return steps, key_step
-
-
 def run_coaching_analysis(
     games,
     username,
@@ -216,13 +188,11 @@ def run_coaching_analysis(
     print(f"[coach] Analyzing {len(standard_games)} completed game(s) for '{username}'...")
 
     eval_records = []
-    raw_by_url = {}
 
     with ChessEvaluator(stockfish_path=stockfish_path, depth=depth) as evaluator:
         for idx, g in enumerate(standard_games):
             rec = extract_game_moves_and_eval(g, username, evaluator)
             if rec:
-                raw_by_url[rec["url"]] = g
                 # Classify blunders using configured thresholds
                 issues = classify_game_blunders(
                     rec,
@@ -279,22 +249,12 @@ def run_coaching_analysis(
         if seen_blunder_types[tag] >= 2 and not is_rival:
             continue
 
-        raw_g = raw_by_url.get(r["url"])
-        if not raw_g:
-            continue
-
-        color_is_white = r["color"] == "White"
-        steps, key_step = build_stepper_history(raw_g, b["moveno"], color_is_white)
-
-        game_id = r["url"].rstrip("/").split("/")[-1]
         move_ply = b.get("ply", 1)
-        analysis_url = f"https://www.chess.com/analysis/game/live/{game_id}?tab=analysis&move={move_ply}"
-        board_url = f"https://www.chess.com/game/live/{game_id}?move={move_ply}"
 
         curated_blunders.append({
             "url": r["url"],
-            "analysis_url": analysis_url,
-            "board_url": board_url,
+            "analysis_url": analysis_url(r["url"], move_ply),
+            "board_url": board_url(r["url"], move_ply),
             "ply": move_ply,
             "date": r["date"],
             "color": r["color"],
@@ -314,8 +274,6 @@ def run_coaching_analysis(
             "phase": b["phase"],
             "primary_tag": b["primary_tag"],
             "explanation": b["explanation"],
-            "steps": steps,
-            "key_step": key_step,
         })
 
         seen_blunder_types[tag] += 1
@@ -460,3 +418,63 @@ def print_coaching_summary(data):
         print(f"   {h['description']}")
 
     print("\n" + "=" * 65 + "\n")
+
+
+def format_markdown_report(data):
+    """Formats a clean, 2-section markdown report with direct Chess.com analysis links."""
+    u = data.get("username", "player")
+
+    lines = [
+        f"# Chess Coaching Report: {u}",
+        "",
+        f"- **Record:** {data['wins']}W - {data['losses']}L - {data['draws']}D ({data['win_rate']}%) across {data['total_games']} games",
+        f"- **Blunders:** {data['blunders_per_game']} per game ({data['total_blunders']} total)",
+        f"- **Root Leak:** {data['top_leak_name']} ({data['top_leak_pct']}% of all blunders)",
+    ]
+
+    if data.get("rival_stats"):
+        rs = data["rival_stats"]
+        lines.append(f"- **Head-to-Head vs {rs['rival_username']}:** {rs['wins']}W - {rs['losses']}L - {rs['draws']}D ({rs['win_pct']}%)")
+
+    lines.extend([
+        "",
+        "## 1. Opening-by-Opening Breakdown",
+        "",
+    ])
+
+    for op in data.get("openings", [])[:8]:
+        m10 = f"{op['avg_move_10_eval']/100:+.1f}" if op.get("avg_move_10_eval") is not None else "-"
+        lines.append(f"### {op['name']} ({op['color']})")
+        lines.append(f"- **Score:** {op['wins']}W - {op['losses']}L - {op['draws']}D ({op['win_pct']}%) in {op['games_count']} games")
+        lines.append(f"- **Move-10 Eval:** {m10} | **Castled:** {op['castled_pct']}%")
+        if op.get("top_slips"):
+            slip = op["top_slips"][0]
+            link = slip.get("analysis_url") or slip.get("sample_url")
+            lines.append(f"- **Common Slip:** Move {slip['moveno']} played `{slip['played']}` ({slip['count']}x) -> Better: `{slip['best']}`")
+            if link:
+                lines.append(f"  [Open on Chess.com]({link})")
+        lines.append("")
+
+    lines.extend([
+        "## 2. Where Blunders Happen",
+        "",
+    ])
+
+    for idx, b in enumerate(data.get("key_blunders", [])[:6], 1):
+        lines.append(f"### Lesson {idx}: Move {b['moveno']} vs {b['opp']} ({b['date']})")
+        lines.append(f"- **What you played:** `{b['played_san']}` ({b['before_fmt']} -> {b['after_fmt']})")
+        lines.append(f"- **Play this instead:** `{b['best_san']}`")
+        lines.append(f"- **Why:** {b['explanation']}")
+        lines.append(f"- **Analysis:** [Open on Chess.com]({b['analysis_url']})")
+        lines.append("")
+
+    if data.get("actionable_habits"):
+        lines.extend([
+            "## 3 Actionable Habits",
+            "",
+        ])
+        for idx, h in enumerate(data["actionable_habits"], 1):
+            lines.append(f"{idx}. **{h['title']}** - {h['description']}")
+        lines.append("")
+
+    return "\n".join(lines)

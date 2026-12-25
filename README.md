@@ -3,19 +3,23 @@ Inspired from my indomitable will to beat my gf in chess <3 u ashy
 
 A chess coach skill and small `chesticles` command for your Chess.com games.
 
-The `chesticles` command pulls your public games, runs them through Stockfish, and shows you where you're actually losing: hung pieces, missed mates, opening slips, and the move you should've played instead. Every mistake links to that exact ply on Chess.com. It also builds an interactive report you can click through in the browser.
+The `chesticles` command pulls your public games, runs them through Stockfish, and spots your losing patterns: hung pieces, missed mates, opening slips, and what to play instead. Every mistake links straight to that exact move on Chess.com so you can test lines on the real board.
 
 ## how is this different from a normal chess.com review?
 
 Chess.com's game review looks at one game and shows engine lines. That helps, but it stops there.
 
-Chesticles looks at all your games together and finds patterns, like "you left this bishop hanging 4 times this month" or "you keep missing this opening move." The skill is the important part: it lets you talk back and forth with your coach. You can ask why a move was bad, ask for a simpler idea, ask "what if I played this instead," or keep digging into the same mistake until it makes sense. The `chesticles` command does the data and engine work, and the skill lets your AI CLI turn those results into a conversation you can keep going.
+Chesticles looks at all your games together and finds patterns, like "you left this bishop hanging 4 times this month" or "you keep missing this opening move."
+
+It also adapts to your rating and goals. If you are under 500, it focuses on single-move blunders and board vision. If you play blitz, it focuses on fast safe moves and clock management.
+
+The skill is the core: it lets you talk back and forth with your coach. You can ask why a move was bad, ask for a simpler idea, ask "what if I played this instead," or keep digging into the same mistake until it makes sense. It also tracks your progress in `player_profile.md` across check-ins so you focus on one or two leaks at a time and see if you actually fixed them. The `chesticles` command does the data and engine work, and the skill turns those results into a conversation you can keep going.
 
 ## quick start
 
 Open this repo in your AI CLI and just ask:
 
-> "analyze my last 3 months of chess.com games. my username is your_username"
+> "analyze my last 3 months of rapid games. my username is your_username"
 
 That's it. Your AI CLI reads `SKILL.md`, installs any missing Python packages, sets up Stockfish if needed (or uses the built-in tactical evaluator), fetches your games, runs the analysis, and talks you through the results. If you don't mention your username, it will ask.
 
@@ -41,9 +45,9 @@ If your CLI wants the skill in its own folder, copy it there yourself so the rep
 mkdir -p .claude/skills/chesticles && cp SKILL.md .claude/skills/chesticles/SKILL.md
 ```
 
-For OpenCode, use `.opencode/skills/chesticles/SKILL.md` instead.
+For OpenCode, use `.opencode/skills/chesticles/SKILL.md`. For Kiro, use `.kiro/steering/chesticles.md`.
 
-If you have a rival you want to track, mention their username too.
+If you have a rival you want to prep against, mention their username too.
 
 ## run it yourself from the terminal
 
@@ -57,12 +61,14 @@ pip install -r requirements.txt
 cp templates/player_profile.template.md player_profile.md
 ```
 
-Edit `player_profile.md`:
+Edit `player_profile.md` with your username (and optional rival):
 
 ```markdown
 - **Your Chess.com Username:** `your_username`
 - **Rival Chess.com Username:** `rival_username`
 ```
+
+The profile also tracks your active habits, past blunder rates, and conquered leaks across check-ins.
 
 Then run:
 
@@ -70,7 +76,7 @@ Then run:
 ./chesticles run
 ```
 
-On Windows use `python scripts/cli.py run`. It reads your profile, fetches your games, analyzes them, and writes the report to `reports/<username>_report.html` (plus a JSON version).
+On Windows use `python scripts/cli.py run`. It reads your profile, fetches your games, runs the analysis, and saves the coaching report to `reports/<username>_report.md` and `reports/<username>_report.json`.
 
 Stockfish is optional. If it's not installed, `./chesticles run` uses the built-in tactical evaluator. Run `./chesticles setup-stockfish` to download it.
 

@@ -20,8 +20,7 @@ sys.path.insert(0, str(REPO_ROOT / "scripts"))
 
 from config import load_config
 from fetch import fetch_player_profile, fetch_player_stats, fetch_user_games, load_cached_games
-from coach import run_coaching_analysis, print_coaching_summary
-from export_report import generate_html_report
+from coach import run_coaching_analysis, print_coaching_summary, format_markdown_report
 from engine import setup_stockfish
 
 
@@ -98,14 +97,16 @@ def cmd_analyze(args, cfg, games=None):
         json.dump(coach_data, f, indent=2)
     print(f"[report] Saved analysis data to: {json_path}")
 
-    html_path = reports_dir / f"{username.lower()}_report.html"
-    generate_html_report(coach_data, html_path)
+    md_path = reports_dir / f"{username.lower()}_report.md"
+    with open(md_path, "w", encoding="utf-8") as f:
+        f.write(format_markdown_report(coach_data))
+    print(f"[report] Saved coaching report to: {md_path}")
 
     return coach_data
 
 
 def cmd_run(args, cfg):
-    """Full end-to-end run: fetch latest games, analyze, and generate visual report."""
+    """Full end-to-end run: fetch latest games, analyze, and generate coaching report."""
     games = cmd_fetch(args, cfg)
     return cmd_analyze(args, cfg, games=games)
 

@@ -6,6 +6,14 @@ all opening families for White and Black.
 
 import collections
 
+try:
+    from .links import analysis_url, board_url
+except ImportError:
+    try:
+        from links import analysis_url, board_url
+    except ImportError:
+        from scripts.links import analysis_url, board_url
+
 OPENING_PATTERNS = {
     # White openings
     "London System": lambda sans, color: color == "White" and len(sans) >= 3 and sans[0] == "d4" and "Bf4" in sans[:6],
@@ -134,10 +142,7 @@ def analyze_openings(evaluated_games, min_games=1):
         for (m, played, best), count in common_slips.most_common(3):
             match = next((ply, url) for mv, p, b, ply, url in opening_blunders if (mv, p, b) == (m, played, best))
             sample_ply, sample_url = match
-            game_id = sample_url.rstrip("/").split("/")[-1]
             ply = sample_ply or ((m - 1) * 2 + 1 if color == "White" else m * 2)
-            analysis_url = f"https://www.chess.com/analysis/game/live/{game_id}?tab=analysis&move={ply}"
-            board_url = f"https://www.chess.com/game/live/{game_id}?move={ply}"
             top_slips.append({
                 "moveno": m,
                 "played": played,
@@ -145,8 +150,8 @@ def analyze_openings(evaluated_games, min_games=1):
                 "count": count,
                 "ply": ply,
                 "sample_url": sample_url,
-                "analysis_url": analysis_url,
-                "board_url": board_url,
+                "analysis_url": analysis_url(sample_url, ply),
+                "board_url": board_url(sample_url, ply),
             })
 
         report_list.append({

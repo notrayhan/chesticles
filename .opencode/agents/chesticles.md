@@ -1,6 +1,6 @@
 ---
 name: chesticles
-description: Personal Chess.com coach that finds your losing patterns with Stockfish and gives plain lessons calibrated to your rating and goals.
+description: Chess.com coach that analyzes match history, spots blunder patterns with Stockfish, preps for rivals, and tracks player habits across check-ins.
 mode: primary
 ---
 
