@@ -11,7 +11,6 @@ import sys
 import tarfile
 import urllib.request
 import zipfile
-from pathlib import Path
 
 import chess
 import chess.engine

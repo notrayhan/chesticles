@@ -1,24 +1,55 @@
 # chesticles
 
-A chess coach skill and CLI for your Chess.com games.
+A chess coach skill and small `chesticles` command for your Chess.com games.
 
-It pulls your public games, runs them through Stockfish, and shows you where you're actually losing: hung pieces, missed mates, opening slips, and the move you should've played instead. Every mistake links to that exact ply on Chess.com. It also builds an interactive report you can click through in the browser.
+The `chesticles` command pulls your public games, runs them through Stockfish, and shows you where you're actually losing: hung pieces, missed mates, opening slips, and the move you should've played instead. Every mistake links to that exact ply on Chess.com. It also builds an interactive report you can click through in the browser.
 
 ## how is this different from a normal chess.com review?
 
-Chess.com review looks at one game and shows engine lines. That helps, but it stops there.
+Chess.com's game review looks at one game and shows engine lines. That helps, but it stops there.
 
-Chesticles looks at all your games together and finds patterns, like "you left this bishop hanging 4 times this month" or "you keep missing this opening move." The skill is the important part: it lets you talk back and forth with your coach. You can ask why a move was bad, ask for a simpler idea, ask "what if I played this instead," or keep digging into the same mistake until it makes sense. The CLI handles the data and engine work, and the skill turns it into a conversation you can keep going.
+Chesticles looks at all your games together and finds patterns, like "you left this bishop hanging 4 times this month" or "you keep missing this opening move." The skill is the important part: it lets you talk back and forth with your coach. You can ask why a move was bad, ask for a simpler idea, ask "what if I played this instead," or keep digging into the same mistake until it makes sense. The `chesticles` command does the data and engine work, and the skill lets your AI CLI turn those results into a conversation you can keep going.
 
 ## quick start
 
-1. Install deps:
+Open this repo in your AI CLI and just ask:
+
+> "analyze my last 3 months of chess.com games. my username is your_username"
+
+That's it. Your AI CLI reads `SKILL.md`, installs any missing Python packages, sets up Stockfish if needed (or uses the built-in tactical evaluator), fetches your games, runs the analysis, and talks you through the results. If you don't mention your username, it will ask.
+
+The repo already has the entry files most AI CLIs look for:
+
+| Tool | Files |
+|---|---|
+| OpenCode | `opencode.jsonc`, `.opencode/agents/chesticles.md`, `SKILL.md` |
+| Claude Code | `CLAUDE.md`, `SKILL.md` |
+| Codex | `AGENTS.md`, `SKILL.md` |
+| Gemini CLI | `GEMINI.md`, `SKILL.md` |
+| Cursor | `.cursor/rules/chesticles.mdc`, `SKILL.md` |
+| GitHub Copilot | `.github/copilot-instructions.md`, `SKILL.md` |
+| Windsurf | `.windsurfrules`, `SKILL.md` |
+| anything else | point it at `SKILL.md` |
+
+If a CLI still ignores it, just tell the CLI to read `SKILL.md`, or run `./chesticles run` yourself.
+
+If your CLI wants the skill in its own folder, copy it there yourself so the repo stays clean. For example:
+
+```bash
+mkdir -p .claude/skills/chesticles && cp SKILL.md .claude/skills/chesticles/SKILL.md
+```
+
+For OpenCode, use `.opencode/skills/chesticles/SKILL.md` instead.
+
+If you have a rival you want to track, mention their username too.
+
+## run it yourself from the terminal
+
+If you'd rather skip the AI chat and just use the `chesticles` command from your terminal:
 
 ```bash
 pip install -r requirements.txt
 ```
-
-2. Add your Chess.com username:
 
 ```bash
 cp templates/player_profile.template.md player_profile.md
@@ -31,7 +62,7 @@ Edit `player_profile.md`:
 - **Rival Chess.com Username:** `rival_username`
 ```
 
-3. Run it:
+Then run:
 
 ```bash
 ./chesticles run
@@ -39,28 +70,9 @@ Edit `player_profile.md`:
 
 On Windows use `python scripts/cli.py run`. It reads your profile, fetches your games, analyzes them, and writes the report to `reports/<username>_report.html` (plus a JSON version).
 
-Stockfish is optional. Grab it with `./chesticles setup-stockfish`, or skip it and use the built-in tactical evaluator.
+Stockfish is optional. If it's not installed, `./chesticles run` uses the built-in tactical evaluator. Run `./chesticles setup-stockfish` to download it.
 
-## use it as an AI skill
-
-The skill is in `SKILL.md`. This repo also includes the usual entry files so most AI CLIs pick it up as soon as you open the repo:
-
-| Tool | Files |
-|---|---|
-| OpenCode | `opencode.jsonc`, `.opencode/agents/chesticles.md`, `SKILL.md` |
-| Claude Code | `CLAUDE.md`, `SKILL.md` |
-| Codex | `AGENTS.md`, `SKILL.md` |
-| Gemini CLI | `GEMINI.md`, `SKILL.md` |
-| Cursor | `.cursor/rules/chesticles.mdc`, `SKILL.md` |
-| GitHub Copilot | `.github/copilot-instructions.md`, `SKILL.md` |
-| Windsurf | `.windsurfrules`, `SKILL.md` |
-| anything else | point it at `SKILL.md` or run `./chesticles run` |
-
-Then just ask normally, like:
-
-> "analyze my last 3 months and tell me where I'm leaking rating points"
-
-## cli
+You can also pass flags directly:
 
 ```bash
 # fetch, analyze, and build the report
@@ -84,4 +96,4 @@ Then just ask normally, like:
 
 ## privacy
 
-Only uses the public Chess.com API. No password, OAuth token, or API key needed.
+It only uses the public Chess.com API. No password, OAuth token, or API key needed.

@@ -67,6 +67,8 @@ Check for `player_profile.md` or `config.json` in the workspace root.
 - If neither exists, ask the user for their Chess.com username and optional rival.
 
 ### Step 2: Run Analysis
+If Python packages are missing, install them first with `pip install -r requirements.txt`. If Stockfish is missing, you can install it with `./chesticles setup-stockfish` or let the analysis use the built-in tactical evaluator.
+
 Execute the CLI tool in the workspace terminal:
 ```bash
 ./chesticles run --user <username> [--rival <rival>] [--months 3]

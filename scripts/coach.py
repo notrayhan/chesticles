@@ -7,32 +7,23 @@ and generates plain-English coaching lessons contrasting 'What you played' vs 'P
 import collections
 import datetime
 import io
-import json
-import os
 import sys
-from pathlib import Path
 import chess
 import chess.pgn
 
 try:
-    from .config import REPO_ROOT, load_config
-    from .engine import ChessEvaluator, format_eval
+    from .engine import ChessEvaluator
     from .classify import classify_game_blunders
     from .openings import analyze_openings
-    from .export_report import generate_html_report
 except ImportError:
     try:
-        from config import REPO_ROOT, load_config
-        from engine import ChessEvaluator, format_eval
+        from engine import ChessEvaluator
         from classify import classify_game_blunders
         from openings import analyze_openings
-        from export_report import generate_html_report
     except ImportError:
-        from scripts.config import REPO_ROOT, load_config
-        from scripts.engine import ChessEvaluator, format_eval
+        from scripts.engine import ChessEvaluator
         from scripts.classify import classify_game_blunders
         from scripts.openings import analyze_openings
-        from scripts.export_report import generate_html_report
 
 
 STANDARD_PIECE_COUNTS = {
