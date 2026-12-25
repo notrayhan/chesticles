@@ -1,4 +1,5 @@
 # chesticles
+Inspired from my indomitable will to beat my gf in chess <3 u ashy
 
 A chess coach skill and small `chesticles` command for your Chess.com games.
 
