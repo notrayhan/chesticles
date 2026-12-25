@@ -1,0 +1,35 @@
+#!/usr/bin/env python3
+"""Chesticles CLI entry point."""
+
+import os
+import sys
+from pathlib import Path
+
+REPO_ROOT = Path(__file__).resolve().parent
+venv_dir = REPO_ROOT / ".venv"
+venv_py = venv_dir / ("Scripts/python.exe" if os.name == "nt" else "bin/python3")
+if (
+    venv_py.is_file()
+    and sys.prefix != str(venv_dir)
+    and os.environ.get("CHESTICLES_NO_VENV") != "1"
+):
+    os.execv(str(venv_py), [str(venv_py)] + sys.argv)
+
+sys.path.insert(0, str(REPO_ROOT))
+sys.path.insert(0, str(REPO_ROOT / "scripts"))
+
+try:
+    import chess  # noqa: F401
+    import requests  # noqa: F401
+except ImportError:
+    print(
+        "[error] Missing Python dependencies (python-chess, requests).\n"
+        "        Install them with: pip install -r requirements.txt",
+        file=sys.stderr,
+    )
+    sys.exit(1)
+
+from scripts.cli import main
+
+if __name__ == "__main__":
+    main()

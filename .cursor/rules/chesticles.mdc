@@ -1,0 +1,13 @@
+---
+description: Chesticles chess coach skill and CLI workflow
+alwaysApply: true
+---
+
+# Chesticles — Chess Coach Skill & CLI
+
+Read `SKILL.md` in the repo root for the complete AI chess-coaching skill and rules.
+
+When the user asks for a chess review or improvement advice:
+1. Check `player_profile.md` or `config.json` for their Chess.com username and optional rival; ask if missing.
+2. Run `./chesticles run --user <username> [--rival <rival>] [--months 3]` (or `python scripts/cli.py run ...`).
+3. Present plain-English coaching from `reports/<username>_report.json` with direct Chess.com move links, and point them to `reports/<username>_report.html` for interactive boards and quiz mode.

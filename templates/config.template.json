@@ -1,0 +1,9 @@
+{
+  "username": "your_chesscom_username",
+  "rival_username": "rival_chesscom_username",
+  "depth": 12,
+  "blunder_threshold_cp": 300,
+  "mistake_threshold_cp": 150,
+  "months": 3,
+  "stockfish_path": null
+}

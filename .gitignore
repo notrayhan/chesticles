@@ -1,0 +1,25 @@
+# Local player profiles and cached game data
+player_profile.md
+config.json
+games/
+data/
+reports/
+*.json
+!templates/*.json
+
+# Binaries & Virtual environments
+bin/
+.venv/
+env/
+venv/
+
+# Python caches
+__pycache__/
+*.pyc
+*.pyo
+
+# System & editor files
+.env
+.DS_Store
+*.log
+
